@@ -1,6 +1,6 @@
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) throws InterruptedException { // 가비지 컬렉션 시뮬레이션의 메인 루프입니다.
         // 힙, 가비지 컬렉터 생성
         Heap heap = new Heap();
         RuntimeDataAreaStack dataAreaStack = new RuntimeDataAreaStack();

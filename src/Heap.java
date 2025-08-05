@@ -1,6 +1,6 @@
 import java.util.Arrays;
 
-public class Heap {
+public class Heap { // 객체들이 실제로 저장되는 메모리 공간인 힙을 나타냅니다.
     HeapObject[] eden;
     HeapObject[] survivor1;
     HeapObject[] survivor2;

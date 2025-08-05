@@ -1,7 +1,7 @@
 import java.util.ArrayList;
 import java.util.List;
 
-public class HeapObject {
+public class HeapObject { // 힙에 저장되는 객체를 나타내며, GC의 mark 대상이 됩니다.
     int id;
     int age;
     boolean marked = false;

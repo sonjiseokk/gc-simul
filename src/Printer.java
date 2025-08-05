@@ -1,4 +1,4 @@
-public class Printer {
+public class Printer { // 현재 힙과 스택의 상태를 시각적으로 출력하는 유틸리티 클래스입니다.
     public static void printHeap(Heap heap) {
         System.out.println("----------------------------");
         System.out.println("[Eden]");

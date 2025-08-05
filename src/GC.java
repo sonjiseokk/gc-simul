@@ -24,7 +24,7 @@ public class GC {
         return queue;
     }
 
-    void minorGC() {
+    public void minorGC() { // Mark and Sweep 알고리즘을 통해 메모리를 정리합니다.
         System.out.println(">>> Minor GC Start");
         // true : 1 -> 2
         // false : 2 -> 1
@@ -33,15 +33,15 @@ public class GC {
         int toPtr = 0;
 
         // BFS 탐색 위한 큐 변환 (실제론 Runtime Data Area의 스택 영역에서 포인터 값 수집)
-        Queue<HeapObject> queue = scan();
+        Queue<HeapObject> queue = scan(); // GC Root에서부터 참조되는 객체들을 가져옵니다.
 
-        while (!queue.isEmpty()) {
+        while (!queue.isEmpty()) { // 큐가 빌 때까지 너비 우선 탐색(BFS)을 수행하여 살아있는 객체를 식별합니다.
             HeapObject obj = queue.poll();
             if (!obj.marked) {
                 obj.marked = true;
 
                 if (heap.isInEden(obj)) {
-                    // Eden에 있던 애들은 무조건 To-Survivor
+                    // Eden에 있던 애들은 무조건 To-Survivor로 복사합니다.
                     obj.age = 1;
                     if (toPtr >= to.length) { // Survivor 공간 부족
                         // Promotion Failure 발생
@@ -55,10 +55,10 @@ public class GC {
                         to[toPtr++] = obj;
                     }
                 } else {
-                    // From-Survivor에 있던 애들은 age++
+                    // From-Survivor에 있던 애들은 age를 1 증가시킵니다.
                     obj.age++;
                     if (obj.age >= Constant.PROMOTION_AGE) {
-                        // Age가 지난 오브젝트 -> Old 세대로 이동
+                        // 설정된 age 이상이 되면 Old 세대로 승격(promote)시킵니다.
                         boolean promoted = heap.promoteToOld(obj);
                         if (!promoted) {
                             System.out.println("Old Full during promotion → Trigger Major GC");
@@ -93,7 +93,7 @@ public class GC {
     public void majorGC() {
         System.out.println(">>> Major GC Start");
 
-        // 1. Mark
+        // 1. Mark: GC Root로부터 모든 참조를 따라가며 살아있는 객체를 식별합니다.
         Queue<HeapObject> queue = scan();
 
         while (!queue.isEmpty()) {
@@ -107,7 +107,7 @@ public class GC {
             }
         }
 
-        // 2. Sweep
+        // 2. Sweep: 힙 전체를 순회하며 mark되지 않은 객체(쓰레기)를 메모리에서 해제합니다.
         for (int i = 0; i < heap.old.length; i++) {
             HeapObject obj = heap.old[i];
             if (obj != null && !obj.marked) {
@@ -115,7 +115,7 @@ public class GC {
             }
         }
 
-        // 3. Compact
+        // 3. Compact: 메모리 단편화를 줄이기 위해 살아있는 객체들을 힙의 한쪽으로 모읍니다.
         int nextFree = 0;
         for (int i = 0; i < heap.old.length; i++) {
             if (heap.old[i] != null) {
